@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoldLume</title>
+
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      color-scheme: light;
+      --page: #f2f0ef;
+      --surface: #fff;
+      --text: #252525;
+      --muted: #625e57;
+      --line: #d7d2ce;
+      --accent: #252525;
+      --accent-text: #fff;
+      --focus: #875e3d;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #121212;
+      --surface: #202020;
+      --text: #f2f0ef;
+      --muted: #bdb8b4;
+      --line: #484440;
+      --accent: #f2f0ef;
+      --accent-text: #121212;
+      --focus: #d6a873;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 400 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .top-bar {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .top-bar-inner {
+      width: min(100%, 1440px);
+      min-height: 68px;
+      margin: 0 auto;
+      padding: 10px clamp(16px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .back-tab:hover { border-color: var(--text); }
+
+    .header-actions, .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      gap: clamp(24px, 4vw, 56px);
+    }
+
+    .product-display {
+      flex: 1 1 66%;
+      min-width: 0;
+      margin: 0;
+    }
+
+    model-viewer {
+      display: block;
+      width: 100%;
+      height: clamp(420px, 67vh, 740px);
+      background: transparent;
+    }
+
+    .finish-caption {
+      min-height: 1.05em;
+      padding-top: 8px;
+      text-align: left;
+      font-size: clamp(38px, 6.5vw, 90px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .controls {
+      flex: 1 1 34%;
+      min-width: 300px;
+      max-width: 440px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(48px, 6vw, 84px);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.065em;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .description {
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .price {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+
+    .current-price {
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .original-price {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .control-section {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    button {
+      min-height: 40px;
+      padding: 8px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { border-color: var(--text); }
+
+    button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    :is(button, a):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+    }
+
+    [hidden] { display: none !important; }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+    }
+
+    .header-actions button {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .header-actions button:hover:not(:disabled) {
+      border-color: var(--line);
+    }
+
+    .icon {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .cart-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding-inline: 10px;
+    }
+
+    .cart-count {
+      min-width: 1.2em;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .finish-swatches {
+      gap: 12px;
+      padding: 4px;
+    }
+
+    .finish-swatches .wood-swatch {
+      width: 36px;
+      height: 36px;
+      min-height: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--wood);
+    }
+
+    .finish-swatches .wood-swatch[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--page), 0 0 0 3px var(--text);
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 4px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .primary-button:hover:not(:disabled) { opacity: 0.88; }
+
+    .hotspot {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      min-height: 0;
+      padding: 0;
+      border: 2px solid var(--page);
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .annotation {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      width: max-content;
+      max-width: 155px;
+      padding: 8px;
+      transform: translateX(-50%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .status {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status:empty { margin: 0; }
+
+    dialog {
+      width: min(480px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    dialog::backdrop { background: rgb(0 0 0 / 45%); }
+
+    .dialog-header, .cart-total, .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .cart-list {
+      margin: 16px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cart-item {
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .cart-item p { margin: 0; }
+
+    .cart-item .item-detail {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cart-item button {
+      min-height: 34px;
+      padding: 4px 10px;
+    }
+
+    .cart-total {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 760px) {
+      main {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .product-display { flex: none; }
+
+      .controls {
+        min-width: 0;
+        max-width: none;
+      }
+
+      model-viewer {
+        height: clamp(280px, 55svh, 500px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"
+    style="position: absolute" aria-hidden="true">
+    <symbol id="icon-back" viewBox="0 0 24 24">
+      <path d="m12 6-6 6 6 6M6 12h13"></path>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"></path>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20.5 15.1A8.8 8.8 0 0 1 8.9 3.5a8.9 8.9 0 1 0 11.6 11.6Z"></path>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 11v5m0-8h.01"></path>
+    </symbol>
+    <symbol id="icon-cart" viewBox="0 0 24 24">
+      <path d="M3 4h2l2.1 10h11.6l2-7H6"></path>
+      <circle cx="9" cy="19" r="1"></circle>
+      <circle cx="17" cy="19" r="1"></circle>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M20 4v5h-5m4.8 0a8 8 0 1 0 .1 6"></path>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"></path>
+    </symbol>
+  </svg>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a class="back-tab" id="back-tab" href="./index.html">
+        <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+        <span>Back</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Store controls">
+        <button type="button" class="icon-button" id="theme-toggle"
+          aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon" aria-hidden="true">
+            <use id="theme-icon" href="#icon-moon"></use>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-button" id="open-info"
+          aria-label="Product information" title="Product information">
+          <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+        </button>
+
+        <button type="button" class="cart-button" id="open-cart"
+          aria-label="Open cart, 0 items" title="Open cart">
+          <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
+          <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <figure class="product-display">
+      <model-viewer
+        id="gear"
+        src="./draft 3 final model.glb"
+        alt="Interactive 3D model of the FoldLume origami lamp"
+        camera-controls
+        touch-action="pan-y"
+        camera-orbit="-16.32deg 99.06deg 92%"
+        environment-image="neutral"
+        shadow-intensity="1"
+        shadow-softness="0.6">
+
+        <button type="button" class="hotspot" slot="hotspot-handle"
+          data-position="0.017687526429814967m 0.24443404162862264m 0.0069882628073915445m"
+          data-normal="-0.547331923867027m -0.8369156260436408m -1.8583259954044546e-16m"
+          aria-label="Leather Handle" aria-expanded="false" hidden>
+          +
+          <span class="annotation" hidden>Leather Handle</span>
+        </button>
+
+        <button type="button" class="hotspot" slot="hotspot-diffuser"
+          data-position="-0.03619155319293915m 0.1553579688884975m 0.05208660116749505m"
+          data-normal="-0.3749070901256643m 0.5794142097518256m 0.7236876724880525m"
+          aria-label="Folded Paper Diffuser" aria-expanded="false" hidden>
+          +
+          <span class="annotation" hidden>Folded Paper Diffuser</span>
+        </button>
+
+        <button type="button" class="hotspot" slot="hotspot-pick-holder"
+          data-position="0.029858825019822035m 0.018695904236272733m 0.06405152120460775m"
+          data-normal="0m 0.16439821405576346m 0.9863940527067645m"
+          aria-label="Guitar Pick Holder" aria-expanded="false" hidden>
+          +
+          <span class="annotation" hidden>Guitar Pick Holder</span>
+        </button>
+      </model-viewer>
+
+      <figcaption class="finish-caption">
+        <span id="finish-name" role="status"></span>
+      </figcaption>
+    </figure>
+
+    <div class="controls">
+      <h1>FoldLume</h1>
+      <p class="description"><strong>Folded with patience. Crafted with precision.</strong></p>
+
+      <p class="price">
+        <strong class="current-price" id="product-price"></strong>
+        <s class="original-price" id="original-price"></s>
+      </p>
+
+      <section class="control-section">
+        <h2>Finish</h2>
+        <div class="buttons finish-swatches" role="group" aria-label="Wood finish">
+          <button type="button" class="wood-swatch" style="--wood: #6B4935"
+            data-variant="Black Walnut" aria-label="Black Walnut" title="Black Walnut"
+            aria-pressed="false" disabled></button>
+
+          <button type="button" class="wood-swatch" style="--wood: #D8CCB5"
+            data-variant="Ash" aria-label="Ash" title="Ash"
+            aria-pressed="false" disabled></button>
+
+          <button type="button" class="wood-swatch" style="--wood: #8B4936"
+            data-variant="Mahogany" aria-label="Mahogany" title="Mahogany"
+            aria-pressed="false" disabled></button>
+
+          <button type="button" class="wood-swatch" style="--wood: #C9955A"
+            data-variant="Oak" aria-label="Oak" title="Oak"
+            aria-pressed="false" disabled></button>
+        </div>
+      </section>
+
+      <button type="button" class="primary-button" id="add-to-cart" disabled>
+        Add to cart
+      </button>
+      <p class="status" id="cart-feedback" role="status"></p>
+
+      <section class="control-section">
+        <h2>Views</h2>
+        <div class="buttons">
+          <button type="button" data-view="hero">Hero</button>
+          <button type="button" data-view="side">Side</button>
+          <button type="button" data-view="top">Top</button>
+          <button type="button" class="icon-button" data-view="hero"
+            aria-label="Reset view" title="Reset view">
+            <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h2>Features</h2>
+        <button type="button" id="toggle-hotspots" aria-pressed="false">
+          Show hotspots
+        </button>
+      </section>
+
+      <section class="control-section">
+        <h2>Animations</h2>
+        <div class="buttons">
+          <button type="button" data-animation="Guitar Pick" disabled>Guitar Pick</button>
+          <button type="button" data-animation="Layer Reorientation" disabled>
+            Layer Reorientation
+          </button>
+          <button type="button" id="toggle-animation" disabled>Pause</button>
+          <button type="button" class="icon-button" id="reset-pose"
+            aria-label="Reset animation pose" title="Reset animation pose" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+          </button>
+        </div>
+      </section>
+
+      <p class="status" id="model-status" role="status">Loading FoldLume…</p>
+    </div>
+  </main>
+
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <div class="dialog-header">
+      <h2 id="info-title">About FoldLume</h2>
+      <form method="dialog">
+        <button class="icon-button" aria-label="Close product information">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </form>
+    </div>
+    <p>FoldLume pairs a folded paper diffuser with a leather handle and built-in guitar pick storage.</p>
+    <p>Drag to rotate the lamp, choose a wood finish, or play an animation to see how it works.</p>
+  </dialog>
+
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <div class="dialog-header">
+      <h2 id="cart-title">Your cart</h2>
+      <form method="dialog">
+        <button class="icon-button" aria-label="Close cart">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </form>
+    </div>
+
+    <p id="cart-empty">Your cart is empty.</p>
+    <ul class="cart-list" id="cart-list" hidden></ul>
+
+    <div class="cart-total" id="cart-total" hidden>
+      <span>Subtotal</span>
+      <strong id="subtotal"></strong>
+    </div>
+  </dialog>
+
+  <script>
+    const productPrice = 129;
+    const originalPrice = 189;
+    const formatPrice = amount => `S$${amount.toFixed(2)}`;
+
+    document.getElementById("product-price").textContent = formatPrice(productPrice);
+    document.getElementById("original-price").textContent = formatPrice(originalPrice);
+
+    document.getElementById("back-tab").addEventListener("click", event => {
+      if (window.history.length > 1) {
+        event.preventDefault();
+        window.history.back();
+      }
+    });
+
+    const model = document.getElementById("gear");
+    const modelStatus = document.getElementById("model-status");
+    const finishName = document.getElementById("finish-name");
+    const variantButtons = [...document.querySelectorAll("[data-variant]")];
+    const animationButtons = [...document.querySelectorAll("[data-animation]")];
+    const playbackButton = document.getElementById("toggle-animation");
+    const resetButton = document.getElementById("reset-pose");
+    const hotspotToggle = document.getElementById("toggle-hotspots");
+    const hotspots = [...model.querySelectorAll(".hotspot")];
+
+    const addToCartButton = document.getElementById("add-to-cart");
+    const openCartButton = document.getElementById("open-cart");
+    const cartDialog = document.getElementById("cart-dialog");
+    const cartCount = document.getElementById("cart-count");
+    const cartList = document.getElementById("cart-list");
+    const cartEmpty = document.getElementById("cart-empty");
+    const cartTotal = document.getElementById("cart-total");
+    const subtotal = document.getElementById("subtotal");
+    const cartFeedback = document.getElementById("cart-feedback");
+
+    const cart = new Map();
+    const cartRows = new Map();
+    let selectedFinish = null;
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+
+      const dark = theme === "dark";
+      const label = dark ? "Switch to light mode" : "Switch to dark mode";
+
+      themeIcon.setAttribute("href", dark ? "#icon-sun" : "#icon-moon");
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.title = label;
+    }
+
+    let savedTheme;
+    try {
+      savedTheme = localStorage.getItem("foldlume-theme");
+    } catch {
+      savedTheme = null;
+    }
+
+    const preferredTheme = matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+
+    setTheme(savedTheme === "light" || savedTheme === "dark" ? savedTheme : preferredTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(theme);
+
+      try {
+        localStorage.setItem("foldlume-theme", theme);
+      } catch {
+        // The theme still applies if browser storage is unavailable.
+      }
+    });
+
+    document.getElementById("open-info").addEventListener("click", () => {
+      document.getElementById("info-dialog").showModal();
+    });
+
+    openCartButton.addEventListener("click", () => cartDialog.showModal());
+
+    function updateCartSummary() {
+      const count = [...cart.values()].reduce((total, quantity) => total + quantity, 0);
+
+      cartCount.textContent = count;
+      openCartButton.setAttribute("aria-label", `Open cart, ${count} ${count === 1 ? "item" : "items"}`);
+      cartEmpty.hidden = count > 0;
+      cartList.hidden = count === 0;
+      cartTotal.hidden = count === 0;
+      subtotal.textContent = formatPrice(count * productPrice);
+    }
+
+    function addCartItem(finish) {
+      const item = document.createElement("li");
+      item.className = "cart-item";
+
+      const details = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = `FoldLume · ${finish}`;
+
+      const price = document.createElement("p");
+      price.className = "item-detail";
+      details.append(title, price);
+
+      const actions = document.createElement("div");
+      actions.className = "buttons";
+
+      const decrease = document.createElement("button");
+      decrease.type = "button";
+      decrease.textContent = "−";
+      decrease.setAttribute("aria-label", `Decrease quantity of ${finish}`);
+
+      const quantityLabel = document.createElement("span");
+      quantityLabel.setAttribute("aria-live", "polite");
+
+      const increase = document.createElement("button");
+      increase.type = "button";
+      increase.textContent = "+";
+      increase.setAttribute("aria-label", `Increase quantity of ${finish}`);
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove ${finish} from cart`);
+
+      function setQuantity(quantity) {
+        if (quantity === 0) {
+          cart.delete(finish);
+          cartRows.delete(finish);
+          item.remove();
+          if (cartDialog.open) {
+            cartDialog.querySelector("button").focus();
+          }
+        } else {
+          cart.set(finish, quantity);
+          quantityLabel.textContent = quantity;
+          price.textContent = formatPrice(quantity * productPrice);
+        }
+
+        updateCartSummary();
+      }
+
+      decrease.addEventListener("click", () => setQuantity(cart.get(finish) - 1));
+      increase.addEventListener("click", () => setQuantity(cart.get(finish) + 1));
+      remove.addEventListener("click", () => setQuantity(0));
+
+      actions.append(decrease, quantityLabel, increase, remove);
+      item.append(details, actions);
+      cartList.append(item);
+      cartRows.set(finish, setQuantity);
+      setQuantity(1);
+    }
+
+    addToCartButton.addEventListener("click", () => {
+      if (!selectedFinish) return;
+
+      const finish = selectedFinish;
+      const updateQuantity = cartRows.get(finish);
+
+      if (updateQuantity) {
+        updateQuantity(cart.get(finish) + 1);
+      } else {
+        addCartItem(finish);
+      }
+
+      cartFeedback.textContent = `${finish} added to cart. ${cart.get(finish)} in your cart.`;
+    });
+
+    const views = {
+      hero: model.getAttribute("camera-orbit"),
+      side: "90deg 85deg 92%",
+      top: "0deg 20deg 92%"
+    };
+
+    function setFinish(name) {
+      selectedFinish = name;
+      model.variantName = name;
+      finishName.textContent = name;
+      addToCartButton.disabled = false;
+      cartFeedback.textContent = "";
+
+      variantButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.variant === name));
+      });
+    }
+
+    variantButtons.forEach(button => {
+      button.addEventListener("click", () => setFinish(button.dataset.variant));
+    });
+
+    document.querySelectorAll("[data-view]").forEach(button => {
+      button.addEventListener("click", () => {
+        model.cameraTarget = "auto auto auto";
+        model.cameraOrbit = views[button.dataset.view];
+      });
+    });
+
+    hotspotToggle.addEventListener("click", () => {
+      const show = hotspotToggle.getAttribute("aria-pressed") === "false";
+      hotspotToggle.setAttribute("aria-pressed", String(show));
+      hotspotToggle.textContent = show ? "Hide hotspots" : "Show hotspots";
+
+      hotspots.forEach(button => {
+        button.hidden = !show;
+        if (!show) {
+          button.setAttribute("aria-expanded", "false");
+          button.querySelector(".annotation").hidden = true;
+        }
+      });
+    });
+
+    hotspots.forEach(button => {
+      button.addEventListener("click", () => {
+        const show = button.getAttribute("aria-expanded") === "false";
+        button.setAttribute("aria-expanded", String(show));
+        button.querySelector(".annotation").hidden = !show;
+      });
+    });
+
+    animationButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        model.pause();
+        model.animationName = button.dataset.animation;
+        model.currentTime = 0;
+        model.play({ repetitions: 1 });
+        playbackButton.textContent = "Pause";
+        playbackButton.disabled = false;
+        resetButton.disabled = false;
+      });
+    });
+
+    playbackButton.addEventListener("click", () => {
+      if (model.paused) {
+        model.play({ repetitions: 1 });
+        playbackButton.textContent = "Pause";
+      } else {
+        model.pause();
+        playbackButton.textContent = "Resume";
+      }
+    });
+
+    resetButton.addEventListener("click", () => {
+      model.pause();
+      model.currentTime = 0;
+      playbackButton.textContent = "Resume";
+      playbackButton.disabled = false;
+    });
+
+    model.addEventListener("finished", () => {
+      playbackButton.textContent = "Pause";
+      playbackButton.disabled = true;
+    });
+
+    model.addEventListener("load", () => {
+      const variants = model.availableVariants;
+      const animations = model.availableAnimations;
+
+      selectedFinish = null;
+      finishName.textContent = "";
+      addToCartButton.disabled = true;
+
+      variantButtons.forEach(button => {
+        button.disabled = !variants.includes(button.dataset.variant);
+        button.setAttribute("aria-pressed", "false");
+      });
+
+      animationButtons.forEach(button => {
+        button.disabled = !animations.includes(button.dataset.animation);
+      });
+
+      const firstAvailableSwatch = variantButtons.find(button => !button.disabled);
+
+      if (variants.includes("Black Walnut")) {
+        setFinish("Black Walnut");
+      } else if (firstAvailableSwatch) {
+        setFinish(firstAvailableSwatch.dataset.variant);
+      }
+
+      playbackButton.textContent = "Pause";
+      playbackButton.disabled = true;
+      resetButton.disabled = true;
+
+      const missing = [...variantButtons, ...animationButtons]
+        .filter(button => button.disabled)
+        .map(button => button.dataset.variant ?? button.textContent.trim());
+
+      modelStatus.textContent = missing.length
+        ? `Check the exported names for ${missing.join(", ")}.`
+        : "";
+    });
+
+    model.addEventListener("error", () => {
+      selectedFinish = null;
+      finishName.textContent = "";
+      addToCartButton.disabled = true;
+      modelStatus.textContent = "Could not load FoldLume. Check the GLB filename and path.";
+    });
+  </script>
+</body>
+</html>

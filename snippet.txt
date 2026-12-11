@@ -1,0 +1,18 @@
+<model-viewer src="VARIANT 1 - WALNUT.glb" ar ar-modes="scene-viewer webxr quick-look" camera-controls tone-mapping="neutral" poster="poster.png" shadow-intensity="1">
+    <button class="Hotspot" slot="hotspot-1" data-position="0.017687526429814967m 0.24443404162862264m 0.0069882628073915445m" data-normal="-0.547331923867027m -0.8369156260436408m -1.8583259954044546e-16m" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Leather Handle</div>
+    </button><button class="Hotspot" slot="hotspot-2" data-position="0.029858825019822035m 0.018695904236272733m 0.06405152120460775m" data-normal="0m 0.16439821405576346m 0.9863940527067645m" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Guitar Pick Holder</div>
+    </button><button class="Hotspot" slot="hotspot-3" data-position="-0.03619155319293915m 0.1553579688884975m 0.05208660116749505m" data-normal="-0.3749070901256643m 0.5794142097518256m 0.7236876724880525m" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Folded Paper Diffuser</div>
+    </button>
+    <div class="progress-bar hide" slot="progress-bar">
+        <div class="update-bar"></div>
+    </div>
+    <button slot="ar-button" id="ar-button">
+        View in your space
+    </button>
+    <div id="ar-prompt">
+        <img src="https://modelviewer.dev/shared-assets/icons/hand.png">
+    </div>
+</model-viewer>
